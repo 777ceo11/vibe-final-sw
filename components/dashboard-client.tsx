@@ -39,6 +39,71 @@ interface DashboardClientProps {
   initialCourses: Course[]
 }
 
+function MatrixRain() {
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    let animationFrameId: number
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+
+    resizeCanvas()
+    window.addEventListener('resize', resizeCanvas)
+
+    const letters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    const alphabet = letters.split('')
+
+    const fontSize = 14
+    const columns = canvas.width / fontSize
+
+    const rainDrops: number[] = []
+    for (let x = 0; x < columns; x++) {
+      rainDrops[x] = 1
+    }
+
+    const draw = () => {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+      ctx.fillStyle = '#00FF00'
+      ctx.font = fontSize + 'px monospace'
+
+      for (let i = 0; i < rainDrops.length; i++) {
+        const text = alphabet[Math.floor(Math.random() * alphabet.length)]
+        ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize)
+
+        if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          rainDrops[i] = 0
+        }
+        rainDrops[i]++
+      }
+    }
+
+    const interval = setInterval(draw, 30)
+
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('resize', resizeCanvas)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 pointer-events-none z-0"
+      style={{ background: 'transparent' }}
+    />
+  )
+}
+
 const COLLEGE_ORDER = [
   '대학전체',
   '기초교육원',
@@ -106,6 +171,62 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
     return () => clearTimeout(timer)
   }, [])
 
+  // Geek Mode State
+  const [isGeekMode, setIsGeekMode] = useState(false)
+
+  // Geek Mode Mouse Trail and Click Confetti
+  useEffect(() => {
+    if (!isGeekMode) return
+
+    let confettiModule: any = null
+    import('canvas-confetti').then((module) => {
+      confettiModule = module.default || module
+    })
+
+    let lastTime = 0
+    const handleMouseMove = (e: MouseEvent) => {
+      const now = Date.now()
+      if (now - lastTime < 50) return // Throttle
+      lastTime = now
+
+      if (confettiModule) {
+        confettiModule({
+          particleCount: 1,
+          startVelocity: 5,
+          ticks: 20,
+          spread: 360,
+          origin: {
+            x: e.clientX / window.innerWidth,
+            y: e.clientY / window.innerHeight,
+          },
+          colors: ['#00ff00', '#00ff33', '#33ff00'],
+          disableForced3d: true
+        })
+      }
+    }
+
+    const handleClick = (e: MouseEvent) => {
+      if (confettiModule) {
+        confettiModule({
+          particleCount: 80,
+          spread: 80,
+          origin: {
+            x: e.clientX / window.innerWidth,
+            y: e.clientY / window.innerHeight,
+          },
+          colors: ['#00ff00', '#00ff66', '#33ff33', '#11ff00'],
+        })
+      }
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('click', handleClick)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('click', handleClick)
+    }
+  }, [isGeekMode])
+
   const handleToggleTheme = () => {
     if (theme === 'light') {
       setTheme('dark')
@@ -116,6 +237,10 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
       document.documentElement.classList.remove('dark')
       localStorage.setItem('theme', 'light')
     }
+  }
+
+  const handleToggleGeekMode = () => {
+    setIsGeekMode(prev => !prev)
   }
 
   // --- Dynamic Option Lists ---
@@ -652,7 +777,53 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
   }
 
   return (
-    <div className="flex h-screen bg-[#F5F6FA] dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans overflow-hidden transition-colors duration-300">
+    <div className={`flex h-screen text-slate-800 dark:text-slate-200 font-sans overflow-hidden transition-colors duration-300 ${isGeekMode ? 'geek-mode bg-black' : 'bg-[#F5F6FA] dark:bg-slate-900'}`}>
+      {isGeekMode && <MatrixRain />}
+      {isGeekMode && (
+        <style dangerouslySetInnerHTML={{ __html: `
+          /* Geek Mode Global Overrides */
+          .geek-mode, .geek-mode * {
+            font-family: monospace !important;
+            color: #00FF00 !important;
+            background-color: rgba(0, 0, 0, 0.05) !important;
+            border-color: #00FF00 !important;
+            box-shadow: none !important;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.5) !important;
+          }
+          .geek-mode .recharts-default-tooltip {
+            background-color: #000000 !important;
+            border: 1px solid #00FF00 !important;
+          }
+          .geek-mode input, .geek-mode select, .geek-mode button {
+            background-color: #000000 !important;
+            border: 1px solid #00FF00 !important;
+          }
+          .geek-mode input::placeholder {
+            color: rgba(0, 255, 0, 0.4) !important;
+          }
+          .geek-mode header, .geek-mode aside, .geek-mode main, .geek-mode footer, .geek-mode section {
+            background-color: rgba(0, 0, 0, 0.3) !important;
+            border-color: #00FF00 !important;
+            backdrop-filter: blur(2px);
+          }
+          .geek-mode tr:hover, .geek-mode button:hover, .geek-mode .hover\\:bg-slate-50\\/40:hover {
+            background-color: rgba(0, 255, 0, 0.15) !important;
+          }
+          .geek-mode .bg-indigo-600 {
+            background-color: #00FF00 !important;
+            color: #000000 !important;
+          }
+          .geek-mode .text-indigo-600, .geek-mode .text-indigo-400, .geek-mode .text-amber-500, .geek-mode .text-rose-500 {
+            color: #00FF00 !important;
+          }
+          .geek-mode .bg-white, .geek-mode .bg-slate-50, .geek-mode .bg-slate-100 {
+            background-color: rgba(0, 0, 0, 0.2) !important;
+          }
+          .geek-mode svg {
+            stroke: #00FF00 !important;
+          }
+        `}} />
+      )}
       
       {/* 1. Left Sidebar */}
       <aside className="w-[280px] bg-white dark:bg-slate-950 border-r border-slate-100 dark:border-slate-900 flex flex-col h-full shrink-0 shadow-sm z-10 transition-colors">
@@ -755,6 +926,18 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
 
           <div className="flex items-center gap-4">
             <button
+              onClick={handleToggleGeekMode}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                isGeekMode
+                  ? 'bg-black text-[#00FF00] border-[#00FF00] shadow-[0_0_8px_#00FF00]'
+                  : 'bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-700 dark:text-slate-350 border-slate-200 dark:border-slate-800'
+              }`}
+              title="긱 모드 전환"
+            >
+              <span>🤓</span> Geek Mode
+            </button>
+
+            <button
               onClick={handleToggleTheme}
               className="p-2.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
               title={theme === 'light' ? '다크모드 전환' : '라이트모드 전환'}
@@ -795,9 +978,16 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
               <motion.div whileHover={{ y: -4, boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }} className="bg-white dark:bg-slate-950 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-900 flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 block mb-1">총 강좌 수</span>
-                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                    <CountUp start={0} end={stats.total} duration={1.5} separator="," />
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      <CountUp start={0} end={stats.total} duration={1.5} separator="," />
+                    </span>
+                    {isGeekMode && (
+                      <span className="text-[10px] text-emerald-500 opacity-85 mt-1 font-mono tracking-tight">
+                        &gt; loading_data... ████ 100%
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400"><BookOpen className="w-5 h-5" /></div>
               </motion.div>
@@ -805,9 +995,16 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
               <motion.div whileHover={{ y: -4, boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }} className="bg-white dark:bg-slate-950 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-900 flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 block mb-1">총 수강인원</span>
-                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                    <CountUp start={0} end={stats.totalEnrolled} duration={1.5} separator="," />
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      <CountUp start={0} end={stats.totalEnrolled} duration={1.5} separator="," />
+                    </span>
+                    {isGeekMode && (
+                      <span className="text-[10px] text-emerald-500 opacity-85 mt-1 font-mono tracking-tight">
+                        &gt; loading_data... ████ 100%
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400"><Users className="w-5 h-5" /></div>
               </motion.div>
@@ -815,9 +1012,16 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
               <motion.div whileHover={{ y: -4, boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }} className="bg-white dark:bg-slate-950 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-900 flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 block mb-1">평균 수강율</span>
-                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                    <CountUp start={0} end={parseFloat(stats.fillRate)} decimals={1} duration={1.5} suffix="%" />
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      <CountUp start={0} end={parseFloat(stats.fillRate)} decimals={1} duration={1.5} suffix="%" />
+                    </span>
+                    {isGeekMode && (
+                      <span className="text-[10px] text-emerald-500 opacity-85 mt-1 font-mono tracking-tight">
+                        &gt; loading_data... ████ 100%
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400"><TrendingUp className="w-5 h-5" /></div>
               </motion.div>
@@ -825,9 +1029,16 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
               <motion.div whileHover={{ y: -4, boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }} className="bg-white dark:bg-slate-950 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-900 flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 block mb-1">원어강의 비율</span>
-                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                    <CountUp start={0} end={parseFloat(stats.langRatio)} decimals={1} duration={1.5} suffix="%" />
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      <CountUp start={0} end={parseFloat(stats.langRatio)} decimals={1} duration={1.5} suffix="%" />
+                    </span>
+                    {isGeekMode && (
+                      <span className="text-[10px] text-emerald-500 opacity-85 mt-1 font-mono tracking-tight">
+                        &gt; loading_data... ████ 100%
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400"><Globe className="w-5 h-5" /></div>
               </motion.div>
