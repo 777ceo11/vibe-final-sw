@@ -1,36 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 인천대학교 2026-1학기 전체 교과목 대시보드
 
-## Getting Started
+Next.js 16 + TypeScript + Supabase + Tailwind CSS 기반의 인천대학교 전체 개설 강좌 분석 대시보드 애플리케이션입니다.
 
-First, run the development server:
+## 주요 기능
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **실시간 Supabase 연동**: 서비스 롤 키(Service Role Key)를 활용한 서버 사이드(SSR) 페이징 조회 구현으로 2,313개 전체 강좌를 안전하게 로드합니다.
+2. **다중 조합 필터**: 교과목/교수 통합 실시간 검색, 이수구분/요일/학점 다중 선택 필터, 수강율 범위 슬라이더가 AND 결합되어 동작합니다.
+3. **꿀강의 추천 위젯**: `(1 - 수강율) * 학점` 공식을 기준으로 여유 정원이 많고 취득 학점이 높은 상위 6개 꿀강의를 동적으로 추천합니다.
+4. **시각화 분석 차트**: Recharts 기반의 가로 막대 차트 및 도넛 차트로 구성된 이수구분별, 요일별, 시간대별, 수업방법별 개설 강좌 통계를 제공합니다.
+5. **AI 강의 분석 보고서**: 분석 범위를 지정하여 Gemini API(`gemini-2.5-flash`)에 요약 리포트를 의뢰하고 마크다운 다운로드를 지원합니다.
+6. **고급 UI/UX**: 라이트/다크모드 토글 유지, 스켈레톤 로딩, KPI 카운트업 애니메이션, Framer Motion 마이크로 모션.
