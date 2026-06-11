@@ -14,8 +14,8 @@ export async function POST(req: Request) {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey)
-    // We will use gemini-1.5-flash which is widely supported in the free tier and highly reliable.
-    const modelName = 'gemini-2.5-flash'
+    // Use gemini-3.1-flash-lite model as requested.
+    const modelName = 'gemini-3.1-flash-lite'
     const model = genAI.getGenerativeModel({ model: modelName })
 
     const prompt = `
