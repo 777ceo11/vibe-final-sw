@@ -1665,7 +1665,6 @@ export default function DashboardClient({ initialCourses }: DashboardClientProps
                 <a href="https://cyber.inu.ac.kr" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">이러닝</a>
               </div>
               <div className="flex flex-col md:flex-row items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500 font-semibold">
-                <span className="bg-slate-200/60 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-655 dark:text-slate-350 font-bold">[경영학부 202102958 정성원]</span>
                 <span>© 2026 Incheon National University</span>
               </div>
             </div>
